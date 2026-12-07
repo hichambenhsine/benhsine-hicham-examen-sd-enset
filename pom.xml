@@ -12,6 +12,7 @@
 
     <modules>
         <module>common-api</module>
+        <module>beneficiary-service</module>
     </modules>
 
     <properties>
