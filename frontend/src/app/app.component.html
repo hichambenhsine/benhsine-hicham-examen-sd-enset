@@ -1,0 +1,96 @@
+<div class="container">
+  <header>
+    <h1>Portail bancaire</h1>
+    <p>Gestion des beneficiaires et des virements (CQRS / Event Sourcing)</p>
+  </header>
+
+  <nav class="tabs">
+    <button [class.active]="tab === 'beneficiaries'" (click)="tab = 'beneficiaries'">Beneficiaires</button>
+    <button [class.active]="tab === 'transfers'" (click)="tab = 'transfers'">Virements</button>
+    <button [class.active]="tab === 'chat'" (click)="tab = 'chat'">Assistant</button>
+  </nav>
+
+  <div class="notice" *ngIf="notice">{{ notice }}</div>
+
+  <section class="panel" *ngIf="tab === 'beneficiaries'">
+    <h2>Nouveau beneficiaire</h2>
+    <form class="form" (ngSubmit)="createBeneficiary()">
+      <input placeholder="Nom" [(ngModel)]="beneficiaryForm.nom" name="nom" required />
+      <input placeholder="Prenom" [(ngModel)]="beneficiaryForm.prenom" name="prenom" required />
+      <input placeholder="RIB (24 chiffres)" [(ngModel)]="beneficiaryForm.rib" name="rib" required />
+      <select [(ngModel)]="beneficiaryForm.type" name="type">
+        <option value="PHYSIQUE">Personne physique</option>
+        <option value="MORALE">Personne morale</option>
+      </select>
+      <button type="submit">Creer le beneficiaire</button>
+    </form>
+
+    <h2>Liste des beneficiaires</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Nom</th><th>Prenom</th><th>RIB</th><th>Type</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of beneficiaries">
+          <td class="mono">{{ b.id }}</td>
+          <td>{{ b.nom }}</td>
+          <td>{{ b.prenom }}</td>
+          <td class="mono">{{ b.rib }}</td>
+          <td>{{ b.type }}</td>
+        </tr>
+        <tr *ngIf="beneficiaries.length === 0">
+          <td colspan="5" class="empty">Aucun beneficiaire.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" *ngIf="tab === 'transfers'">
+    <h2>Nouveau virement</h2>
+    <form class="form" (ngSubmit)="createTransfer()">
+      <input placeholder="ID beneficiaire" [(ngModel)]="transferForm.beneficiaryId" name="beneficiaryId" required />
+      <input placeholder="RIB source (24 chiffres)" [(ngModel)]="transferForm.sourceRib" name="sourceRib" required />
+      <input type="number" min="101" step="0.01" placeholder="Montant (DH)" [(ngModel)]="transferForm.amount" name="amount" required />
+      <input placeholder="Description" [(ngModel)]="transferForm.description" name="description" />
+      <select [(ngModel)]="transferForm.type" name="type">
+        <option value="NORMAL">Normal</option>
+        <option value="INSTANTANE">Instantane</option>
+      </select>
+      <button type="submit">Creer le virement</button>
+    </form>
+
+    <h2>Liste des virements</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Beneficiaire</th><th>Montant</th><th>Type</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transfers">
+          <td class="mono">{{ t.id }}</td>
+          <td class="mono">{{ t.beneficiaryId }}</td>
+          <td>{{ t.amount }} DH</td>
+          <td>{{ t.type }}</td>
+          <td><span class="status" [ngClass]="statusClass(t.status)">{{ t.status }}</span></td>
+          <td class="actions">
+            <button type="button" (click)="updateStatus(t.id, 'EXECUTED')" [disabled]="t.status !== 'PENDING'">Executer</button>
+            <button type="button" (click)="updateStatus(t.id, 'REJECTED')" [disabled]="t.status !== 'PENDING'">Rejeter</button>
+            <button type="button" (click)="updateStatus(t.id, 'CANCELED')" [disabled]="t.status !== 'PENDING'">Annuler</button>
+          </td>
+        </tr>
+        <tr *ngIf="transfers.length === 0">
+          <td colspan="6" class="empty">Aucun virement.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" *ngIf="tab === 'chat'">
+    <h2>Assistant conversationnel</h2>
+    <p class="hint">L'assistant interroge les services metier via le connecteur MCP (lecture des projections).</p>
+    <form class="form chat-form" (ngSubmit)="sendChat()">
+      <input [(ngModel)]="chatMessage" name="chatMessage" placeholder="Posez une question..." />
+      <button type="submit">Envoyer</button>
+    </form>
+    <pre class="chat-response" *ngIf="chatResponse">{{ chatResponse | json }}</pre>
+  </section>
+</div>
