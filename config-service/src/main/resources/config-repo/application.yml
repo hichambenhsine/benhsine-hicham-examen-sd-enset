@@ -1,0 +1,6 @@
+# Configuration centralisee partagee (profil natif)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

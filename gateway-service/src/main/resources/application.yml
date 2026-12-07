@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: gateway-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: beneficiary-service
+          uri: lb://beneficiary-service
+          predicates:
+            - Path=/beneficiary-service/**
+          filters:
+            - StripPrefix=1
+        - id: transfer-service
+          uri: lb://transfer-service
+          predicates:
+            - Path=/transfer-service/**
+          filters:
+            - StripPrefix=1
+        - id: chat-bot-service
+          uri: lb://chat-bot-service
+          predicates:
+            - Path=/chat-bot-service/**
+          filters:
+            - StripPrefix=1
+server:
+  port: 8080
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
