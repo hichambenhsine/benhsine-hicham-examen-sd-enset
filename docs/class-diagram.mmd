@@ -1,0 +1,77 @@
+classDiagram
+    direction LR
+
+    class BeneficiaryAggregate {
+        -String beneficiaryId
+        -String nom
+        -String prenom
+        -String rib
+        -BeneficiaryType type
+        +handle(CreateBeneficiaryCommand)
+        +handle(UpdateBeneficiaryCommand)
+    }
+
+    class TransferAggregate {
+        -String transferId
+        -TransferStatus status
+        +handle(CreateTransferCommand)
+        +handle(UpdateTransferStatusCommand)
+    }
+
+    class BeneficiaryEntity {
+        -String id
+        -String nom
+        -String prenom
+        -String rib
+        -BeneficiaryType type
+    }
+
+    class TransferEntity {
+        -String id
+        -String beneficiaryId
+        -String sourceRib
+        -BigDecimal amount
+        -String description
+        -Instant date
+        -TransferType type
+        -TransferStatus status
+    }
+
+    class BeneficiaryType {
+        <<enumeration>>
+        PHYSIQUE
+        MORALE
+    }
+
+    class TransferType {
+        <<enumeration>>
+        NORMAL
+        INSTANTANE
+    }
+
+    class TransferStatus {
+        <<enumeration>>
+        PENDING
+        EXECUTED
+        REJECTED
+        CANCELED
+    }
+
+    class CreateBeneficiaryCommand
+    class CreateTransferCommand
+    class UpdateTransferStatusCommand
+    class BeneficiaryCreatedEvent
+    class TransferCreatedEvent
+    class TransferStatusUpdatedEvent
+
+    BeneficiaryAggregate ..> CreateBeneficiaryCommand : traite
+    BeneficiaryAggregate ..> BeneficiaryCreatedEvent : emet
+    TransferAggregate ..> CreateTransferCommand : traite
+    TransferAggregate ..> UpdateTransferStatusCommand : traite
+    TransferAggregate ..> TransferCreatedEvent : emet
+    TransferAggregate ..> TransferStatusUpdatedEvent : emet
+
+    BeneficiaryEntity --> BeneficiaryType
+    TransferEntity --> TransferType
+    TransferEntity --> TransferStatus
+    TransferEntity --> BeneficiaryEntity : reference le beneficiaire

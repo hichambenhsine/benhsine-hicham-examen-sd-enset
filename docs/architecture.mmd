@@ -1,0 +1,22 @@
+flowchart LR
+    Client[Client Web / Mobile] --> GW[API Gateway\nSpring Cloud Gateway]
+    GW --> BS[beneficiary-service\nCQRS + Event Sourcing]
+    GW --> TS[transfer-service\nCQRS + Event Sourcing]
+    GW --> CS[chat-bot-service\nAssistant + MCP]
+
+    BS <-->|Commandes / Events / Queries| AX[(Axon Server\nEvent Store + Broker)]
+    TS <-->|Commandes / Events / Queries| AX
+
+    BS --> BDB[(H2 beneficiary-db)]
+    TS --> TDB[(H2 transfer-db)]
+
+    CS -->|Lecture via MCP (REST query)| GW
+
+    DS[discovery-service\nEureka] --- BS
+    DS --- TS
+    DS --- GW
+    DS --- CS
+    CFG[config-service] --- BS
+    CFG --- TS
+    CFG --- GW
+    CFG --- CS
