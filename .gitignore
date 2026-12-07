@@ -1,0 +1,27 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+node_modules/
+dist/
+build/
+.DS_Store
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.tex
+*.pdf
