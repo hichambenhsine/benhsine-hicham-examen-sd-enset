@@ -1,4 +1,4 @@
-target/
+﻿target/
 .idea/
 *.iml
 .vscode/
@@ -23,5 +23,5 @@ build/
 *.snm
 *.vrb
 *.xdv
-*.tex
-*.pdf
+docs/rapport.tex
+docs/rapport.pdf
