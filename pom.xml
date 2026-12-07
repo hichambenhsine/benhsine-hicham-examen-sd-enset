@@ -13,6 +13,7 @@
     <modules>
         <module>common-api</module>
         <module>beneficiary-service</module>
+        <module>transfer-service</module>
     </modules>
 
     <properties>
